@@ -1,0 +1,63 @@
+
+[
+    {
+        "id": "DOC-001",
+        "title": "Remote Working Policy",
+        "category": "operations",
+        "content": "Employees working remotely must use a secure VPN when accessing internal company systems."
+    },
+    {
+        "id": "DOC-002",
+        "title": "Software Deployment Policy",
+        "category": "engineering",
+        "content": "Production deployments require automated tests, database backups and approval from the technical lead."
+    },
+    {
+        "id": "DOC-003",
+        "title": "Client Payment Policy",
+        "category": "finance",
+        "content": "Clients must pay the agreed deposit before software development begins. Remaining payments follow contractual milestones."
+    },
+    {
+        "id": "DOC-004",
+        "title": "AI Development Standards",
+        "category": "engineering",
+        "content": "Artificial intelligence applications must be evaluated for accuracy, groundedness, security, latency and inference costs."
+    },
+    {
+        "id": "DOC-005",
+        "title": "Customer Support Policy",
+        "category": "operations",
+        "content": "Customer enquiries should be acknowledged within one business day and assigned to the responsible team member."
+    },
+    {
+        "id": "DOC-006",
+        "title": "Information Security Policy",
+        "category": "security",
+        "content": "Company credentials must be stored in an approved password manager. API keys must never be committed to source control."
+    },
+    {
+        "id": "DOC-007",
+        "title": "Database Backup Policy",
+        "category": "engineering",
+        "content": "Production databases must be backed up regularly. Recovery procedures must be tested to ensure business continuity."
+    },
+    {
+        "id": "DOC-008",
+        "title": "Project Discovery Process",
+        "category": "sales",
+        "content": "Potential clients attend a discovery meeting to discuss business requirements, challenges, project scope and budget."
+    },
+    {
+        "id": "DOC-009",
+        "title": "Document Confidentiality Policy",
+        "category": "security",
+        "content": "Confidential client agreements and financial documents may only be accessed by authorised personnel."
+    },
+    {
+        "id": "DOC-010",
+        "title": "Business Expense Policy",
+        "category": "finance",
+        "content": "Business expenses must be documented with receipts and recorded in the company accounting system."
+    }
+]
