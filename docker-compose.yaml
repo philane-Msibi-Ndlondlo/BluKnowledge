@@ -1,0 +1,16 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: bluknowledge-postgres
+    environment:
+      POSTGRES_USER: bluknowledge
+      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_DB: bluknowledge
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - bluknowledge_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  bluknowledge_pgdata:

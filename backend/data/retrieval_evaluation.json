@@ -1,0 +1,43 @@
+
+[
+    {
+        "query": "How do I work from home securely?",
+        "expected_ids": ["DOC-001"]
+    },
+    {
+        "query": "What must happen before releasing software?",
+        "expected_ids": ["DOC-002"]
+    },
+    {
+        "query": "When should customers pay us?",
+        "expected_ids": ["DOC-003"]
+    },
+    {
+        "query": "How do we measure the quality of AI systems?",
+        "expected_ids": ["DOC-004"]
+    },
+    {
+        "query": "How quickly should we respond to customers?",
+        "expected_ids": ["DOC-005"]
+    },
+    {
+        "query": "Where should we store our passwords?",
+        "expected_ids": ["DOC-006"]
+    },
+    {
+        "query": "How do we recover lost database information?",
+        "expected_ids": ["DOC-007"]
+    },
+    {
+        "query": "What happens during an initial client consultation?",
+        "expected_ids": ["DOC-008"]
+    },
+    {
+        "query": "Who can read sensitive client contracts?",
+        "expected_ids": ["DOC-009"]
+    },
+    {
+        "query": "How do we record company spending?",
+        "expected_ids": ["DOC-010"]
+    }
+]
