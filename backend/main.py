@@ -2,29 +2,50 @@ from app.embeddings.local_embeddings import (
     LocalEmbeddingService
 )
 
-from app.retrieval.vector_search import (
-    VectorSearchEngine
+from app.retrieval.chunk_search import ChunkSearchEngine
+from app.retrieval.reranker import DocumentReranker
+from app.retrieval.hybrid_search import HybridSearchEngine
+from app.rag.rag_service import RAGService
+
+
+embedding_service = LocalEmbeddingService()
+
+chunk_search = ChunkSearchEngine(embedding_service)
+
+reranker = DocumentReranker()
+
+search_engine = HybridSearchEngine(
+    chunk_search,
+    reranker
 )
 
-service = LocalEmbeddingService()
+rag_service = RAGService(search_engine)
 
-search_engine = VectorSearchEngine(service)
 
 while True:
 
-    query = input("\nSearch BluKnowledge: ")
+    question = input("\nAsk BluKnowledge: ")
 
-    if query.lower() == "exit":
+    if question.lower() == "exit":
         break
 
-    results = search_engine.search(
-        query="What are our payment requirements?",
-        k=3,
-        category="finance"
-    )
+    result = rag_service.ask(question)
 
-    for result in results:
-        print("-----------------------")
-        print("Title:", result["title"])
-        print("Score:", round(result["score"], 4))
-        print("Content:", result["content"])
+    print("\nAnswer:")
+    print(result["answer"])
+
+    print("\nRetrieved sources:")
+
+    for source in result["retrieved_sources"]:
+
+        print(
+            source["id"],
+            source["title"],
+            source["rerank_score"]
+        )
+
+    print("\nCitations:")
+
+    for citation in result["citations"]:
+        print(citation["source_id"])
+        print(citation["quote"])

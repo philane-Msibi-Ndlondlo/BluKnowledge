@@ -12,14 +12,33 @@ from app.retrieval.vector_search import (
     VectorSearchEngine
 )
 
+from app.retrieval.chunk_search import ChunkSearchEngine
+from app.retrieval.reranker import DocumentReranker
+from app.retrieval.hybrid_search import HybridSearchEngine
+from app.rag.rag_service import RAGService
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    service = LocalEmbeddingService()
+    embedding_service = LocalEmbeddingService()
 
     app.state.search_engine = VectorSearchEngine(
-        service
+        embedding_service
+    )
+
+    chunk_search = ChunkSearchEngine(
+        embedding_service
+    )
+
+    reranker = DocumentReranker()
+
+    hybrid_search = HybridSearchEngine(
+        chunk_search,
+        reranker
+    )
+
+    app.state.rag_service = RAGService(
+        hybrid_search
     )
 
     yield

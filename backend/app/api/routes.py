@@ -4,7 +4,9 @@ from fastapi import APIRouter, Request
 
 from app.api.schemas import (
     SearchRequest,
-    SearchResponse
+    SearchResponse,
+    AskRequest,
+    AskResponse
 )
 
 router = APIRouter()
@@ -31,5 +33,22 @@ def search(body: SearchRequest, request: Request):
     return SearchResponse(
         query=body.query,
         results=results,
+        duration=round(perf_counter() - start, 4)
+    )
+
+@router.post("/ask", response_model=AskResponse)
+def ask(body: AskRequest, request: Request):
+
+    rag_service = request.app.state.rag_service
+
+    start = perf_counter()
+
+    result = rag_service.ask(
+        question=body.question,
+        k=body.k
+    )
+
+    return AskResponse(
+        **result,
         duration=round(perf_counter() - start, 4)
     )
