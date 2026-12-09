@@ -11,6 +11,102 @@ services:
     volumes:
       - bluknowledge_pgdata:/var/lib/postgresql/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bluknowledge -d bluknowledge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  redis:
+    image: redis:8.2.12-alpine
+    container_name: bluknowledge-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    expose:
+      - "6379"
+    volumes:
+      - bluknowledge_redisdata:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  api:
+    build:
+      context: ./backend
+    container_name: bluknowledge-api
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://bluknowledge:local_dev_password@db:5432/bluknowledge
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      OBJECT_STORAGE_PROVIDER: local
+      LOCAL_STORAGE_ROOT: /app/data/private-objects
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - bluknowledge_objects:/app/data/private-objects
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  worker:
+    build:
+      context: ./backend
+    container_name: bluknowledge-worker
+    command: ["celery", "-A", "app.worker.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=documents"]
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://bluknowledge:local_dev_password@db:5432/bluknowledge
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      OBJECT_STORAGE_PROVIDER: local
+      LOCAL_STORAGE_ROOT: /app/data/private-objects
+    volumes:
+      - bluknowledge_objects:/app/data/private-objects
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD", "celery", "-A", "app.worker.celery_app.celery_app", "inspect", "ping", "--timeout", "5"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 3g
 
 volumes:
   bluknowledge_pgdata:
+  bluknowledge_redisdata:
+  bluknowledge_objects:

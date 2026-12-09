@@ -1,0 +1,28 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "wayfind",
+  "axes": "light/mono/cool",
+  "hero": "none",
+  "nav": "collapsible workspace rail",
+  "footer": "none",
+  "imagery": "product interface",
+  "photos": [],
+  "entry": "dashboard",
+  "fingerprint": "app-shell|sidebar|command|status|activity|health",
+  "sections": [
+   "command surface",
+   "workspace status",
+   "session activity",
+   "backend health"
+  ],
+  "signature": "ask-or-search command surface",
+  "waived": [
+   "23 committed cobalt active-state footprint"
+  ],
+  "prompt": "BluKnowledge enterprise knowledge management dashboard",
+  "date": "2026-12-08",
+  "mode": "build"
+ }
+]

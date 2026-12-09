@@ -1,0 +1,6 @@
+# Imported directly by app.documents.recursive_chunker. Keep this explicit so
+# clean production installs do not depend on an unrelated package providing it.
+langchain-text-splitters==1.2.0
+# Docling imports torchvision through Transformers. Pin the release paired with
+# torch 2.15; the Linux image replaces it with the official CPU wheel.
+torchvision==0.29.2

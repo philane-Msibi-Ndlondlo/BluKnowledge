@@ -1,0 +1,168 @@
+name: bluknowledge-production
+
+x-backend-common: &backend-common
+  build:
+    context: ./backend
+  env_file:
+    - ${PRODUCTION_ENV_FILE:-./deploy/production.env}
+  environment:
+    APP_ENV: production
+    ENABLE_HSTS: "true"
+    OUTBOX_DISPATCH_MODE: external
+    HF_HOME: /app/.cache/huggingface
+    SENTENCE_TRANSFORMERS_HOME: /app/.cache/sentence-transformers
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  tmpfs:
+    - /tmp:size=512m,mode=1777
+  volumes:
+    - model_cache:/app/.cache
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [data]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 2g
+    cpus: 2.0
+
+  redis:
+    image: redis:8.2.12-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --appendfsync everysec --save 300 10 --requirepass "$$REDIS_PASSWORD" --maxmemory 384mb --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
+    networks: [data]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    cpus: 1.0
+
+  api:
+    <<: *backend-common
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+    expose: ["8000"]
+    networks: [edge, data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      start_period: 180s
+      retries: 5
+    stop_grace_period: 30s
+    mem_limit: 3g
+    cpus: 2.0
+
+  worker:
+    <<: *backend-common
+    command: ["celery", "-A", "app.worker.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=documents"]
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "celery", "-A", "app.worker.celery_app.celery_app", "inspect", "ping", "--timeout", "5"]
+      interval: 30s
+      timeout: 10s
+      start_period: 180s
+      retries: 3
+    stop_grace_period: 60s
+    mem_limit: 6g
+    cpus: 4.0
+
+  outbox:
+    <<: *backend-common
+    command: ["python", "-m", "app.worker.outbox"]
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    stop_grace_period: 30s
+    mem_limit: 512m
+    cpus: 0.5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        BACKEND_URL: http://api:8000
+        DEPLOYMENT_ID: ${DEPLOYMENT_ID:?set DEPLOYMENT_ID}
+    env_file:
+      - ${PRODUCTION_ENV_FILE:-./deploy/production.env}
+    environment:
+      NODE_ENV: production
+      BACKEND_URL: http://api:8000
+    expose: ["3000"]
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    stop_grace_period: 30s
+    mem_limit: 768m
+    cpus: 1.0
+
+  proxy:
+    image: nginx:1.29-alpine
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:?set PUBLIC_HOSTNAME}
+      NGINX_ENVSUBST_FILTER: ^PUBLIC_HOSTNAME$
+    volumes:
+      - ./deploy/nginx/templates:/etc/nginx/templates:ro
+      - ${TLS_CERTIFICATE_DIR:-./deploy/certificates}:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    networks: [edge]
+    depends_on:
+      frontend: {condition: service_healthy}
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:size=64m
+      - /var/run:size=8m
+      - /tmp:size=8m
+    mem_limit: 256m
+    cpus: 0.5
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  model_cache:

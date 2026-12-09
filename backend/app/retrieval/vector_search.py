@@ -2,6 +2,8 @@ from sqlalchemy import select
 
 from app.database.connection import SessionLocal
 from app.database.models import Document
+from app.security.context import AuthContext
+from app.security.policies import document_access_clause
 
 
 class VectorSearchEngine:
@@ -13,6 +15,7 @@ class VectorSearchEngine:
     def search(
             self,
             query: str,
+            context: AuthContext,
             k: int = 3,
             category: str | None = None
     ):
@@ -38,7 +41,9 @@ class VectorSearchEngine:
             )
             .where(
                 Document.embedding_model
-                == self.embedding_service.model_name
+                == self.embedding_service.model_name,
+                Document.processing_status.in_(("ready", "needs_review")),
+                document_access_clause(context),
             )
             .order_by(distance)
             .limit(k)

@@ -1,0 +1,13 @@
+{
+  "document": "agreement.pdf",
+  "questions": [
+    {"question": "What is the total agreement value?", "expected_chunks": [2, 4]},
+    {"question": "What are the four payment milestones?", "expected_chunks": [3, 4]},
+    {"question": "How much is the initial deposit?", "expected_chunks": [3]},
+    {"question": "What is the second milestone amount?", "expected_chunks": [3]},
+    {"question": "What is the final milestone amount?", "expected_chunks": [4]},
+    {"question": "What are the acceptance criteria?", "expected_chunks": [6, 7]},
+    {"question": "What support is included?", "expected_chunks": [7]},
+    {"question": "What information is unavailable in the agreement?", "expected_chunks": []}
+  ]
+}

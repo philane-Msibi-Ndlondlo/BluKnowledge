@@ -1,0 +1,24 @@
+{
+  "scanned": "2026-12-08",
+  "scope": "frontend app screen",
+  "existingFrontend": false,
+  "preserved": [
+    "backend Python services",
+    "FastAPI route behavior",
+    "existing user worktree changes"
+  ],
+  "verifiedEndpoints": [
+    "GET /api/health",
+    "POST /api/search",
+    "POST /api/ask",
+    "POST /api/documents/upload"
+  ],
+  "missingEndpoints": [
+    "document list and detail",
+    "collections",
+    "processing jobs",
+    "analytics aggregates",
+    "backend settings"
+  ],
+  "introduced": "Next.js App Router frontend under frontend/ with a Wayfind-derived navy and cobalt app system"
+}

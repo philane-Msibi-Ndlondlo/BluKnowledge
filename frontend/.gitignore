@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+coverage/
+chrome-headless-shell/
+.hallmark/shots/
+*.tsbuildinfo
+.env*.local
+.clerk/

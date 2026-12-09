@@ -1,9 +1,9 @@
 import os
 import numpy as np
 
-from openai import OpenAI
 from dotenv import load_dotenv
 
+from app.ai import create_openai_client
 load_dotenv()
 
 
@@ -11,7 +11,7 @@ class OpenAIEmbeddingService:
 
     def __init__(self):
 
-        self.client = OpenAI()
+        self.client = create_openai_client()
 
         self.model = os.environ["OPENAI_EMBEDDING_MODEL"]
 
